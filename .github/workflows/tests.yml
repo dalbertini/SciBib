@@ -1,0 +1,48 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11", "3.13"]
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Compilation de tous les modules
+        run: python -m py_compile app.py db.py lookup.py reminders.py translations.py
+
+      - name: Démarrage de l'application et test HTTP
+        env:
+          SECRET_KEY: ci-secret-key
+          ADMIN_PASSWORD: ci-test
+        run: |
+          python app.py &
+          APP_PID=$!
+          for i in $(seq 1 15); do
+            if curl -sf http://127.0.0.1:5000/ > /dev/null; then
+              echo "Application démarrée, page d'accueil OK."
+              kill $APP_PID
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "L'application n'a pas répondu dans les 15 secondes."
+          kill $APP_PID || true
+          exit 1
