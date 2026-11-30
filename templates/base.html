@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SciBib</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <a class="brand" href="{{ url_for('index') }}">📚 SciBib</a>
+  <nav>
+    <a class="button" href="{{ url_for('set_lang', code='en' if lang == 'fr' else 'fr') }}">{{ tr('language') }}</a>
+    {% if is_admin %}
+      <a class="button" href="{{ url_for('admin') }}">{{ tr('admin') }}</a>
+      <a class="button" href="{{ url_for('admin_loans') }}">{{ tr('loans_active') }}</a>
+      <a class="button" href="{{ url_for('admin_add') }}">+ {{ tr('add_book') }}</a>
+      <a class="button" href="{{ url_for('logout') }}">{{ tr('logout') }}</a>
+    {% else %}
+      <a class="button" href="{{ url_for('login') }}">{{ tr('login') }}</a>
+    {% endif %}
+  </nav>
+</header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>SciBib · MIT License</footer>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ book.id if book else tr('add_book_title') }}</h2>
+{% if not book %}
+<p class="hint">{{ tr('lookup_hint') }}</p>
+<div class="lookupbar">
+  <input type="text" id="identifier" placeholder="ISBN 10/13 or DOI">
+  <button type="button" id="lookup-btn">{{ tr('lookup') }}</button>
+  <span id="lookup-status"></span>
+</div>
+{% endif %}
+
+<form method="post" class="bookform" id="bookform">
+  <label>{{ tr('title') }} *<input name="title" id="f_title" required value="{{ book.title if book else '' }}"></label>
+  <label>{{ tr('authors') }}<input name="authors" id="f_authors" value="{{ book.authors if book else '' }}"></label>
+  <label>{{ tr('publisher') }}<input name="publisher" id="f_publisher" value="{{ book.publisher if book else '' }}"></label>
+  <label>{{ tr('year') }}<input name="year" id="f_year" value="{{ book.year if book else '' }}"></label>
+  <label>ISBN-10<input name="isbn10" id="f_isbn10" value="{{ book.isbn10 if book else '' }}"></label>
+  <label>ISBN-13<input name="isbn13" id="f_isbn13" value="{{ book.isbn13 if book else '' }}"></label>
+  <label>DOI<input name="doi" id="f_doi" value="{{ book.doi if book else '' }}"></label>
+  <label>{{ tr('office') }} *<input name="office" id="f_office" required value="{{ book.office if book else '' }}"></label>
+  <label>{{ tr('owner') }}<input name="owner" id="f_owner" value="{{ book.owner if book else '' }}"></label>
+  <label>{{ tr('category') }}<input name="category" value="{{ book.category if book else '' }}"></label>
+  <label>{{ tr('notes') }}<textarea name="notes" rows="3">{{ book.notes if book else '' }}</textarea></label>
+  <input type="hidden" name="cover_url" id="f_cover_url" value="{{ book.cover_url if book else '' }}">
+  <div class="actions">
+    <button type="submit">{{ tr('save') }}</button>
+    <a class="button" href="{{ url_for('admin') }}">{{ tr('back') }}</a>
+  </div>
+</form>
+
+{% if not book %}
+<script>
+document.getElementById('lookup-btn').addEventListener('click', async () => {
+  const id = document.getElementById('identifier').value.trim();
+  const status = document.getElementById('lookup-status');
+  if (!id) return;
+  status.textContent = '…';
+  const body = new FormData();
+  body.append('identifier', id);
+  const resp = await fetch("{{ url_for('admin_lookup') }}", {method: 'POST', body});
+  const json = await resp.json();
+  if (json.found) {
+    const d = json.data;
+    const set = (id2, v) => { if (v) document.getElementById(id2).value = v; };
+    set('f_title', d.title); set('f_authors', d.authors);
+    set('f_publisher', d.publisher); set('f_year', d.year);
+    set('f_isbn10', d.isbn10); set('f_isbn13', d.isbn13);
+    set('f_doi', d.doi); set('f_cover_url', d.cover_url);
+    status.textContent = '{{ tr('lookup_found', source='…') }}'.replace('…', d.source);
+  } else {
+    status.textContent = "{{ tr('lookup_failed') }}";
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ tr('books_count', n=books|length) }}</h2>
+<form class="searchbar" method="get" action="{{ url_for('index') }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="{{ tr('search_placeholder') }}" autofocus>
+  <select name="office">
+    <option value="">{{ tr('all_offices') }}</option>
+    {% for o in offices %}
+      <option value="{{ o }}" {% if o == office %}selected{% endif %}>{{ o }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">{{ tr('search') }}</button>
+</form>
+
+{% if books %}
+<div class="cards">
+  {% for b in books %}
+  <a class="card" href="{{ url_for('book_detail', book_id=b.id) }}">
+    {% if b.cover_url %}<img src="{{ b.cover_url }}" alt="{{ tr('cover') }}" loading="lazy" onerror="this.style.display='none'">{% endif %}
+    <div class="card-body">
+      <div class="card-title">{{ b.title }}</div>
+      <div class="card-sub">{{ b.authors }}</div>
+      <div class="card-meta">
+        <span class="badge">{{ b.office }}</span>
+        {% if b.active_loans %}<span class="badge warn">{{ tr('borrowed') }}</span>
+        {% else %}<span class="badge ok">{{ tr('available') }}</span>{% endif %}
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty">{{ tr('no_results') }}</p>
+{% endif %}
+{% endblock %}

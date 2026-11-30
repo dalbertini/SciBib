@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="loginbox">
+  <h2>{{ tr('login_title') }}</h2>
+  <form method="post">
+    <input type="password" name="password" placeholder="{{ tr('password') }}" autofocus required>
+    <button type="submit">{{ tr('login') }}</button>
+  </form>
+</div>
+{% endblock %}

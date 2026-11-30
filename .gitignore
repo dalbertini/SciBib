@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Base de données locale (ne jamais publier les données du labo)
+library.db
+*.db
+
+# Configuration (mots de passe SMTP !)
+config.env
+.env
+
+# Divers
+*.log
+.DS_Store
+Thumbs.db

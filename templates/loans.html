@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ tr('loans_active') }}</h2>
+{% if active %}
+<table>
+  <thead><tr><th>{{ tr('title') }}</th><th>{{ tr('borrower_name') }}</th><th>{{ tr('loan_date') }}</th><th>{{ tr('due_date') }}</th><th></th></tr></thead>
+  <tbody>
+  {% for l in active %}
+  <tr class="{{ 'overdue' if l.due_date < today else '' }}">
+    <td><a href="{{ url_for('book_detail', book_id=l.book_id) }}">{{ l.title }}</a><br><small>{{ l.office }}</small></td>
+    <td>{{ l.borrower_name }}<br><small>{{ l.borrower_email }}</small></td>
+    <td>{{ l.loan_date }}</td>
+    <td>{{ l.due_date }}</td>
+    <td>
+      <form method="post" action="{{ url_for('admin_return', loan_id=l.id) }}" class="inline">
+        <button type="submit">{{ tr('return_book') }}</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">{{ tr('no_loans') }}</p>{% endif %}
+
+<h3>{{ tr('loans_history') }}</h3>
+{% if history %}
+<table>
+  <thead><tr><th>{{ tr('title') }}</th><th>{{ tr('borrower_name') }}</th><th>{{ tr('loan_date') }}</th><th>{{ tr('due_date') }}</th><th></th></tr></thead>
+  <tbody>
+  {% for l in history %}
+  <tr>
+    <td>{{ l.title }}</td>
+    <td>{{ l.borrower_name }}</td>
+    <td>{{ l.loan_date }}</td>
+    <td>{{ l.due_date }}</td>
+    <td>{% if l.returned_date %}✓ {{ l.returned_date }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}
