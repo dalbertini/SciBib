@@ -52,6 +52,12 @@ STRINGS = {
         "add_loan": "Prêter",
         "language": "English",
         "cover": "Couverture",
+        "print_labels": "Étiquettes QR",
+        "labels_hint": "Coche les livres à étiqueter, puis génère une page imprimable (A4, 3 × 8 étiquettes de 70 × 36 mm) avec un QR code par livre pointant vers sa fiche.",
+        "labels_select_all": "Tout sélectionner",
+        "labels_generate": "Générer les étiquettes",
+        "labels_print": "Imprimer",
+        "labels_none_selected": "Aucun livre sélectionné.",
     },
     "en": {
         "site_title": "Laboratory Library",
@@ -102,6 +108,12 @@ STRINGS = {
         "add_loan": "Lend",
         "language": "Français",
         "cover": "Cover",
+        "print_labels": "QR labels",
+        "labels_hint": "Tick the books to label, then generate a printable page (A4, 3 × 8 labels of 70 × 36 mm) with one QR code per book pointing to its page.",
+        "labels_select_all": "Select all",
+        "labels_generate": "Generate labels",
+        "labels_print": "Print",
+        "labels_none_selected": "No book selected.",
     },
 }
 

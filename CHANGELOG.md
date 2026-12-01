@@ -4,6 +4,24 @@ Tout changement notable de SciBib est documenté ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et le versionnage sémantique.
 
+## [1.1.0] - 2026-12-01
+
+### Ajouté
+- Étiquettes QR imprimables (`/admin/labels`) : page A4 de 3 × 8 étiquettes (70 × 36 mm),
+  un QR code vectoriel par livre pointant vers sa fiche, sélection des livres par cases à cocher.
+- Dépendance `qrcode` (rendu SVG, sans Pillow).
+- Repli BnF pour les ISBN : si Open Library ne connaît pas le livre (typique des bandes
+  dessinées et du dépôt légal français), le catalogue général de la BnF est interrogé
+  (API SRU, données en réutilisation libre).
+
+### Modifié
+- `app.py` et `reminders.py` chargent automatiquement `config.env` s'il existe à côté du script.
+- `reminders.py` : support SMTP SSL (port 465) via `SMTP_SSL`.
+- `db.py` : chemin de `library.db` résolu relativement au script (compatible Planificateur de tâches).
+- Garde anti-doublon des rappels : colonne `last_reminder_date` (migration automatique),
+  un seul courriel de rappel par prêt et par jour.
+- `run_reminders.bat` : lancement journalisé (`reminders.log`) pour le Planificateur de tâches Windows.
+
 ## [1.0.0] - 2026-11-30
 
 ### Ajouté

@@ -15,6 +15,17 @@ import smtplib
 import sys
 from email.message import EmailMessage
 
+# Charge automatiquement config.env s'il existe à côté du script
+_BASE = os.path.dirname(os.path.abspath(__file__))
+_CONF = os.path.join(_BASE, "config.env")
+if os.path.exists(_CONF):
+    with open(_CONF, encoding="utf-8-sig") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, _, val = line.partition("=")
+                os.environ.setdefault(key.strip(), val.strip())
+
 import db
 
 SMTP_HOST = os.environ.get("SMTP_HOST", "")
@@ -22,6 +33,7 @@ SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
 SMTP_USER = os.environ.get("SMTP_USER", "")
 SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
 SMTP_TLS = os.environ.get("SMTP_TLS", "1") not in ("0", "false", "no")
+SMTP_SSL = os.environ.get("SMTP_SSL", "0") in ("1", "true", "yes")
 MAIL_FROM = os.environ.get("MAIL_FROM", "library@example.org")
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "")
 REMIND_SOON_DAYS = int(os.environ.get("REMIND_SOON_DAYS", "7"))
@@ -65,12 +77,18 @@ def send_mail(to: str, subject: str, body: str):
     msg["From"] = MAIL_FROM
     msg["To"] = to
     msg.set_content(body)
-    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as s:
-        if SMTP_TLS:
-            s.starttls()
-        if SMTP_USER:
-            s.login(SMTP_USER, SMTP_PASSWORD)
-        s.send_message(msg)
+    if SMTP_SSL:
+        with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT) as s:
+            if SMTP_USER:
+                s.login(SMTP_USER, SMTP_PASSWORD)
+            s.send_message(msg)
+    else:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as s:
+            if SMTP_TLS:
+                s.starttls()
+            if SMTP_USER:
+                s.login(SMTP_USER, SMTP_PASSWORD)
+            s.send_message(msg)
 
 
 def main():
@@ -78,12 +96,12 @@ def main():
     if not SMTP_HOST and not dry:
         sys.exit("SMTP_HOST non configuré. Voir config.env.example.")
 
-    loans = db.loans_due_soon(REMIND_SOON_DAYS)
+    db.init_db()
+    loans = db.loans_due_soon(REMIND_SOON_DAYS, include_reminded_today=dry)
     if not loans:
-        print("Aucun prêt à échéance proche.")
+        print("Aucun prêt à échéance proche (ou déjà rappelés aujourd'hui).")
         return
 
-    conn = db.get_db()
     for l in loans:
         subject = SUBJECT.format(title=l["title"])
         body = BODY.format(
@@ -94,13 +112,10 @@ def main():
         else:
             try:
                 send_mail(l["borrower_email"], subject, body)
-                conn.execute("UPDATE loans SET reminders_sent = reminders_sent + 1 WHERE id = ?",
-                             (l["id"],))
-                conn.commit()
+                db.mark_reminded(l["id"])
                 print(f"Envoyé à {l['borrower_email']} : {subject}")
             except Exception as e:  # noqa: BLE001
                 print(f"Échec pour {l['borrower_email']} : {e}")
-    conn.close()
 
     if ADMIN_EMAIL and not dry:
         summary = "\n".join(

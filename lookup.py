@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Lookup bibliographique via Open Library (ISBN 10/13) et Crossref (DOI)."""
+"""Lookup bibliographique via Open Library (ISBN 10/13), BnF (repli ISBN) et Crossref (DOI)."""
 import re
+import xml.etree.ElementTree as ET
 from typing import Optional
 
 import requests
@@ -8,6 +9,9 @@ import requests
 TIMEOUT = 15
 
 ISBN_RE = re.compile(r"^(97[89]\d{10}|\d{9}[\dXx])$")
+
+SRW_NS = "http://www.loc.gov/zing/srw/"
+DC_NS = "http://purl.org/dc/elements/1.1/"
 
 
 def normalize_isbn(raw: str) -> str:
@@ -39,10 +43,15 @@ def _clean_authors(authors):
 
 
 def lookup_isbn(isbn: str) -> Optional[dict]:
-    """Interroge Open Library. Retourne un dict Book ou None."""
+    """ISBN : Open Library d'abord, puis catalogue général de la BnF en repli."""
     isbn = normalize_isbn(isbn)
     if not validate_isbn(isbn):
         return None
+    return _openlibrary_isbn(isbn) or _bnf_isbn(isbn)
+
+
+def _openlibrary_isbn(isbn: str) -> Optional[dict]:
+    """Interroge Open Library. Retourne un dict Book ou None."""
     url = f"https://openlibrary.org/isbn/{isbn}.json"
     try:
         r = requests.get(url, timeout=TIMEOUT)
@@ -126,4 +135,70 @@ def lookup_doi(doi: str) -> Optional[dict]:
         "doi": doi,
         "cover_url": None,
         "source": "Crossref",
+    }
+
+
+def _bnf_clean_author(raw: str) -> str:
+    """« Collin, Philippe (1975-....). Auteur du texte » -> « Philippe Collin »."""
+    name = (raw or "").strip()
+    if not name:
+        return ""
+    name = re.sub(r"\s*\([^)]*\)\s*", " ", name)          # dates / mentions
+    name = re.sub(r"\.\s*[^.]*$", "", name).strip()        # rôle final
+    if "," in name:                                        # « Nom, Prénom »
+        last, _, first = name.partition(",")
+        name = f"{first.strip()} {last.strip()}".strip()
+    return re.sub(r"\s+", " ", name)
+
+
+def _bnf_isbn(isbn: str) -> Optional[dict]:
+    """Repli : catalogue général de la BnF (API SRU, données en réutilisation libre).
+
+    Excellente couverture du dépôt légal français, y compris bandes dessinées.
+    """
+    query = f'bib.isbn all "{isbn}"'
+    url = ("https://catalogue.bnf.fr/api/SRU?version=1.2"
+           "&operation=searchRetrieve&recordSchema=dublincore"
+           "&maximumRecords=5&query=" + requests.utils.quote(query))
+    try:
+        r = requests.get(url, timeout=TIMEOUT)
+        if r.status_code != 200:
+            return None
+        root = ET.fromstring(r.content)
+    except (requests.RequestException, ET.ParseError):
+        return None
+
+    n = root.find(f".//{{{SRW_NS}}}numberOfRecords")
+    if n is None or not (n.text or "").strip().isdigit() or int(n.text) == 0:
+        return None
+    rec = root.find(f".//{{{SRW_NS}}}record")
+    if rec is None:
+        return None
+
+    def dc(tag):
+        el = rec.find(f".//{{{DC_NS}}}{tag}")
+        return (el.text or "").strip() if el is not None and el.text else ""
+
+    title = dc("title")
+    if not title:
+        return None
+    title = title.split(" / ")[0].strip()  # « Titre / mentions de responsabilité »
+
+    creators = [c.text for c in rec.findall(f".//{{{DC_NS}}}creator")
+                if c is not None and c.text]
+    authors = "; ".join(a for a in (_bnf_clean_author(c) for c in creators) if a)
+
+    publisher = re.sub(r"\s*\([^)]*\)\s*$", "", dc("publisher"))
+    year = (dc("date") or "")[:4]
+
+    return {
+        "title": title,
+        "authors": authors,
+        "publisher": publisher,
+        "year": year or None,
+        "isbn10": isbn if len(isbn) == 10 else None,
+        "isbn13": isbn if len(isbn) == 13 else None,
+        "doi": None,
+        "cover_url": None,
+        "source": "BnF (catalogue général)",
     }

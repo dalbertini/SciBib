@@ -27,13 +27,17 @@ aucune infrastructure lourde, une base SQLite mono-fichier à sauvegarder.
   titre, auteur, éditeur, ISBN, DOI, avec filtre par bureau.
 - 📖 **Saisie assistée** : entrez un **ISBN 10/13** ou un **DOI**, SciBib
   récupère automatiquement titre, auteurs, éditeur, année et couverture depuis
-  [Open Library](https://openlibrary.org) et [Crossref](https://www.crossref.org).
+  [Open Library](https://openlibrary.org), [Crossref](https://www.crossref.org)
+  et le [catalogue général de la BnF](https://api.bnf.fr/fr/api-sru-catalogue-general)
+  (repli pour les ouvrages français et bandes dessinées, données en réutilisation libre).
 - 📍 **Localisation** : chaque livre est rattaché à un bureau et à son
   propriétaire (le laboratoire).
 - 📬 **Prêts et rappels** : emprunteur, courriel, durée, retour, historique
   complet ; `reminders.py` envoie les rappels à échéance et un résumé à
   l'administrateur (mode `--dry-run` pour tester).
 - 🌍 **Bilingue français / anglais**, commutable en un clic.
+- 🏷️ **Étiquettes QR** : page A4 imprimable (3 × 8 étiquettes), un QR code
+  par livre pointant vers sa fiche, à coller sur la tranche.
 - 🔐 **Administration** protégée par mot de passe.
 - 💾 **SQLite** : un seul fichier `library.db`, sauvegarde triviale.
 - ⚖️ **Licence MIT** (bascule possible vers CeCILL).
@@ -119,11 +123,15 @@ single-file SQLite database.
   publisher, ISBN, DOI, with an office filter.
 - 📖 **Assisted entry**: type an **ISBN 10/13** or a **DOI** and SciBib
   fetches title, authors, publisher, year and cover from
-  [Open Library](https://openlibrary.org) and [Crossref](https://www.crossref.org).
+  [Open Library](https://openlibrary.org), [Crossref](https://www.crossref.org)
+  and the [BnF general catalogue](https://api.bnf.fr/fr/api-sru-catalogue-general)
+  (fallback for French books and comics, open data).
 - 📬 **Loans & reminders**: borrower, email, duration, returns, full history;
   `reminders.py` sends due-date reminders and an admin digest
   (`--dry-run` mode to test).
 - 🌍 **French / English** interface, one click to switch.
+- 🏷️ **QR labels**: printable A4 page (3 × 8 labels), one QR code per book
+  pointing to its page, to stick on the spine.
 - 🔐 Password-protected **administration**.
 - 💾 Single-file **SQLite** database.
 - ⚖️ **MIT license** (CeCILL switch possible).

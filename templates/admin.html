@@ -2,7 +2,8 @@
 {% block content %}
 <h2>{{ tr('admin') }}</h2>
 <p><a class="button" href="{{ url_for('admin_add') }}">+ {{ tr('add_book') }}</a>
-   <a class="button" href="{{ url_for('admin_loans') }}">{{ tr('loans_active') }}</a></p>
+   <a class="button" href="{{ url_for('admin_loans') }}">{{ tr('loans_active') }}</a>
+   <a class="button" href="{{ url_for('admin_labels') }}">{{ tr('print_labels') }}</a></p>
 <table>
   <thead><tr><th>#</th><th>{{ tr('title') }}</th><th>{{ tr('office') }}</th><th>{{ tr('owner') }}</th><th></th></tr></thead>
   <tbody>

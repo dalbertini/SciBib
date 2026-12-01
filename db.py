@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 """Gestion de la base SQLite du catalogue et des prêts."""
+import os
 import sqlite3
 from datetime import date, timedelta
 
-DB_PATH = "library.db"
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                       os.environ.get("DB_PATH_NAME", "library.db"))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS books (
@@ -45,6 +47,10 @@ def get_db():
 def init_db():
     conn = get_db()
     conn.executescript(SCHEMA)
+    # Migrations légères (bases créées avant l'ajout d'une colonne)
+    cols = [r["name"] for r in conn.execute("PRAGMA table_info(loans)")]
+    if "last_reminder_date" not in cols:
+        conn.execute("ALTER TABLE loans ADD COLUMN last_reminder_date TEXT")
     conn.commit()
     conn.close()
 
@@ -170,14 +176,28 @@ def loan_history(book_id: int = None):
     return rows
 
 
-def loans_due_soon(soon_days: int = 7):
-    """Prêts non rendus à échéance dans <= soon_days jours."""
+def loans_due_soon(soon_days: int = 7, include_reminded_today: bool = False):
+    """Prêts non rendus à échéance dans <= soon_days jours.
+
+    Par défaut, exclut les prêts déjà rappelés aujourd'hui (garde anti-doublon).
+    """
     conn = get_db()
-    rows = conn.execute(
-        """SELECT l.*, b.title, b.authors, b.office
+    sql = ("""SELECT l.*, b.title, b.authors, b.office
            FROM loans l JOIN books b ON b.id = l.book_id
            WHERE l.returned_date IS NULL
-             AND date(l.due_date) <= date('now', ?)""",
-        (f"+{soon_days} days",)).fetchall()
+             AND date(l.due_date) <= date('now', ?)""")
+    params = [f"+{soon_days} days"]
+    if not include_reminded_today:
+        sql += " AND (l.last_reminder_date IS NULL OR l.last_reminder_date < date('now'))"
+    rows = conn.execute(sql, params).fetchall()
     conn.close()
     return rows
+
+
+def mark_reminded(loan_id: int):
+    """Enregistre l'envoi du rappel du jour pour ce prêt."""
+    conn = get_db()
+    conn.execute("UPDATE loans SET reminders_sent = reminders_sent + 1, "
+                 "last_reminder_date = date('now') WHERE id = ?", (loan_id,))
+    conn.commit()
+    conn.close()

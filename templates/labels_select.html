@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ tr('print_labels') }}</h2>
+<p>{{ tr('labels_hint') }}</p>
+<form method="post" action="{{ url_for('admin_labels') }}">
+  <p>
+    <label><input type="checkbox" checked onclick="var c=this.closest('form').querySelectorAll('.book-check'); c.forEach(function(x){x.checked=this.checked}.bind(this))"> {{ tr('labels_select_all') }}</label>
+    <button type="submit" class="button">{{ tr('labels_generate') }}</button>
+    <a class="button secondary" href="{{ url_for('admin') }}">{{ tr('back') }}</a>
+  </p>
+  <table>
+    <thead><tr><th></th><th>#</th><th>{{ tr('title') }}</th><th>{{ tr('office') }}</th></tr></thead>
+    <tbody>
+    {% for b in books %}
+      <tr>
+        <td><input class="book-check" type="checkbox" name="book_ids" value="{{ b.id }}" checked></td>
+        <td>{{ b.id }}</td>
+        <td>{{ b.title }}<br><small>{{ b.authors }}</small></td>
+        <td>{{ b.office }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</form>
+{% endblock %}

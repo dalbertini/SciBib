@@ -5,6 +5,17 @@ Licence MIT (voir LICENSE) - alternative CeCILL compatible.
 """
 import os
 from datetime import date
+
+# Charge automatiquement config.env s'il existe à côté du script
+_BASE = os.path.dirname(os.path.abspath(__file__))
+_CONF = os.path.join(_BASE, "config.env")
+if os.path.exists(_CONF):
+    with open(_CONF, encoding="utf-8-sig") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, _, val = line.partition("=")
+                os.environ.setdefault(key.strip(), val.strip())
 from functools import wraps
 from flask import (Flask, render_template, request, redirect,
                   url_for, session, flash, abort, jsonify)
@@ -171,6 +182,39 @@ def admin_loans():
     return render_template("loans.html",
                            active=db.active_loans(),
                            history=db.loan_history())
+
+
+@app.route("/admin/labels", methods=["GET", "POST"])
+@admin_required
+def admin_labels():
+    """Sélection et impression des étiquettes QR à coller sur les livres."""
+    books = db.search_books()
+    if request.method == "POST":
+        import io
+
+        import qrcode
+        import qrcode.image.svg
+
+        selected_ids = {int(v) for v in request.form.getlist("book_ids")}
+        selected = [b for b in books if b["id"] in selected_ids]
+        base_url = request.host_url.rstrip("/")
+        labels = []
+        for b in selected:
+            url = f"{base_url}/book/{b['id']}"
+            img = qrcode.make(url, image_factory=qrcode.image.svg.SvgPathImage,
+                              box_size=10, border=2)
+            buf = io.BytesIO()
+            img.save(buf)
+            svg = buf.getvalue().decode("utf-8")
+            # La déclaration XML est inutile (voire gênante) dans du HTML
+            if svg.startswith("<?xml"):
+                svg = svg.split("?>", 1)[1].strip()
+            labels.append({"book": b, "qr": svg})
+        if not labels:
+            flash(tr("labels_none_selected"))
+            return redirect(url_for("admin_labels"))
+        return render_template("labels.html", labels=labels)
+    return render_template("labels_select.html", books=books)
 
 
 if __name__ == "__main__":

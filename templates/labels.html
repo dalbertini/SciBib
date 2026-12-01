@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'fr') }}">
+<head>
+  <meta charset="utf-8">
+  <title>{{ tr('print_labels') }}</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Segoe UI", Arial, sans-serif; }
+    .toolbar {
+      padding: 10px;
+      text-align: center;
+      background: #f0f0f0;
+      border-bottom: 1px solid #ccc;
+    }
+    .toolbar button {
+      font-size: 1.1em; padding: 8px 24px; cursor: pointer;
+    }
+    /* Grille A4 : 3 colonnes x 8 rangees d'etiquettes 70 x 36 mm */
+    .sheet {
+      width: 210mm;
+      margin: 10mm auto;
+      display: grid;
+      grid-template-columns: repeat(3, 70mm);
+      grid-auto-rows: 36mm;
+      gap: 0;
+    }
+    .label {
+      width: 70mm; height: 36mm;
+      border: 1px dashed #bbb; /* reperage, invisible a l'impression */
+      display: flex; align-items: center; gap: 2mm;
+      padding: 2mm;
+      overflow: hidden;
+      page-break-inside: avoid;
+    }
+    .label .qr { width: 28mm; height: 28mm; flex: none; }
+    .label .qr svg { width: 100%; height: 100%; }
+    .label .text { font-size: 8pt; line-height: 1.25; overflow: hidden; }
+    .label .text .t {
+      font-weight: 600; display: -webkit-box; -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .label .text .o { margin-top: 1mm; font-size: 9pt; }
+    .label .text .id { color: #666; }
+    @media print {
+      .toolbar { display: none; }
+      .sheet { margin: 0; }
+      .label { border: none; }
+    }
+    @page { size: A4; margin: 8mm; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="window.print()">&#128424; {{ tr('labels_print') }}</button>
+    <button onclick="history.back()">{{ tr('back') }}</button>
+  </div>
+  <div class="sheet">
+    {% for l in labels %}
+      <div class="label">
+        <div class="qr">{{ l.qr | safe }}</div>
+        <div class="text">
+          <div class="t">{{ l.book.title }}</div>
+          <div class="o">&#128205; {{ l.book.office }}</div>
+          <div class="id">#{{ l.book.id }}</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</body>
+</html>
