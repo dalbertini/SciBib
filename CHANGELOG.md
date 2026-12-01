@@ -13,6 +13,7 @@ et le versionnage sémantique.
 - Repli BnF pour les ISBN : si Open Library ne connaît pas le livre (typique des bandes
   dessinées et du dépôt légal français), le catalogue général de la BnF est interrogé
   (API SRU, données en réutilisation libre).
+- CI : Python 3.15 ajouté à la matrice de test GitHub Actions.
 
 ### Modifié
 - `app.py` et `reminders.py` chargent automatiquement `config.env` s'il existe à côté du script.
