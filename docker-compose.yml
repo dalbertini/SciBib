@@ -1,0 +1,35 @@
+# Deux services : le site web + l'ordonnanceur des rappels.
+# Usage :  docker compose up -d --build
+# Logs :   docker compose logs -f
+services:
+
+  web:
+    build: .
+    restart: unless-stopped      # redémarre tout seul (NAS qui reboot, etc.)
+    ports:
+      - "5000:5000"             # hôte:conteneur -> http://<ip-du-nas>:5000
+    env_file:
+      - config.env              # secrets et réglages (jamais dans l'image)
+    environment:
+      DB_PATH_NAME: data/library.db   # la base vit dans le volume, pas l'image
+    volumes:
+      - ./data:/app/data        # la base survit aux mises à jour du conteneur
+    # healthcheck léger : la page d'accueil doit répondre en 10 s
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=8)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+
+  reminders:
+    build: .
+    restart: unless-stopped
+    command: ["python", "scheduler.py"]   # remplace la CMD du Dockerfile
+    environment:
+      REMIND_AT_HOUR: ${REMIND_AT_HOUR:-8}
+      DB_PATH_NAME: data/library.db
+    env_file:
+      - config.env
+    volumes:
+      - ./data:/app/data        # même volume : même base que le web

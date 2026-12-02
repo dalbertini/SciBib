@@ -4,6 +4,23 @@ Tout changement notable de SciBib est documenté ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et le versionnage sémantique.
 
+## [1.3.0] - 2026-12-02
+
+### Ajouté
+- Déploiement Docker : `Dockerfile` (image python:3.12-slim, cache des dépendances,
+  `.dockerignore` excluant secrets et données) et `docker-compose.yml` avec deux services —
+  `web` (le site) et `reminders` (l'ordonnanceur) — partageant le volume `./data`
+  pour la base SQLite, avec healthcheck et redémarrage automatique.
+- `scheduler.py` : ordonnanceur APScheduler exécutant les rappels chaque jour
+  à `REMIND_AT_HOUR` (8h par défaut), remplaçant le Planificateur de tâches Windows
+  dans le déploiement Docker.
+- Dépendance `APScheduler>=3.10`.
+
+### Modifié
+- `app.py` : hôte et port d'écoute configurables (`HOST`, `PORT`), par défaut
+  inchangés (`127.0.0.1:5000`) ; le conteneur Docker force `0.0.0.0`.
+- `config.env.example` : documente `REMIND_AT_HOUR` / `REMIND_AT_MINUTE`.
+
 ## [1.2.0] - 2026-12-02
 
 ### Ajouté

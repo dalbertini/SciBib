@@ -1,0 +1,14 @@
+# Ne jamais embarquer dans l'image (secrets, données locales, déchets)
+config.env
+library.db
+data/
+venv/
+__pycache__/
+*.pyc
+*.log
+.git/
+.gitignore
+*.bat
+Dockerfile
+docker-compose.yml
+.dockerignore
