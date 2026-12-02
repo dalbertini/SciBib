@@ -9,7 +9,8 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      - "5000:5000"               # http://<ip-du-nas>:5000
+      - "8550:5000"               # 5000 est pris par DSM -> port 8550 côté NAS
+                                    # http://<ip-du-nas>:8550
     environment:
       TZ: Europe/Paris            # fuseau local, sinon UTC
       DB_PATH_NAME: data/library.db
