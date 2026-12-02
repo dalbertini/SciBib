@@ -217,5 +217,63 @@ def admin_labels():
     return render_template("labels_select.html", books=books)
 
 
+# ---- Paramètres admin -------------------------------------------------------
+
+@app.route("/admin/settings")
+@admin_required
+def admin_settings():
+    cfg = {
+        "smtp_host": os.environ.get("SMTP_HOST", ""),
+        "smtp_port": os.environ.get("SMTP_PORT", "587"),
+        "smtp_user": os.environ.get("SMTP_USER", ""),
+        "smtp_ssl": os.environ.get("SMTP_SSL", "0") in ("1", "true", "yes"),
+        "smtp_tls": os.environ.get("SMTP_TLS", "1") not in ("0", "false", "no"),
+        "mail_from": os.environ.get("MAIL_FROM", ""),
+        "admin_email": os.environ.get("ADMIN_EMAIL", ""),
+        "loan_days": os.environ.get("LOAN_DAYS", "30"),
+        "remind_soon_days": os.environ.get("REMIND_SOON_DAYS", "7"),
+        "library_url": os.environ.get("LIBRARY_URL", ""),
+    }
+    return render_template("settings.html", cfg=cfg,
+                           dry_run_output=session.pop("dry_run_output", None))
+
+
+@app.route("/admin/settings/test_mail", methods=["POST"])
+@admin_required
+def admin_settings_test_mail():
+    import reminders
+    to = request.form.get("to", "").strip()
+    if not to:
+        flash(tr("test_email_failed") + " : " + tr("borrower_email"))
+        return redirect(url_for("admin_settings"))
+    subject = "[SciBib] Test de configuration SMTP"
+    body = (tr("test_email_body") +
+            f"\n\nSciBib / {request.host_url}\n")
+    try:
+        reminders.send_mail(to, subject, body)
+        flash(tr("test_email_sent").format(address=to))
+    except Exception as e:  # noqa: BLE001
+        flash(tr("test_email_failed") + f" : {e}")
+    return redirect(url_for("admin_settings"))
+
+
+@app.route("/admin/settings/dry_run", methods=["POST"])
+@admin_required
+def admin_settings_dry_run():
+    import subprocess
+    import sys
+    script = os.path.join(_BASE, "reminders.py")
+    try:
+        proc = subprocess.run([sys.executable, script, "--dry-run"],
+                              capture_output=True, text=True, timeout=60)
+        out = (proc.stdout or "").strip()
+        if proc.returncode != 0 and proc.stderr:
+            out += ("\n---\n" + proc.stderr.strip())
+        session["dry_run_output"] = out or tr("dry_run_empty")
+    except Exception as e:  # noqa: BLE001
+        session["dry_run_output"] = tr("test_email_failed") + f" : {e}"
+    return redirect(url_for("admin_settings"))
+
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)

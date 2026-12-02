@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="detail">
+  <h2>{{ tr('settings_title') }}</h2>
+
+  <h3>{{ tr('smtp_config') }}</h3>
+  <table class="info">
+    <tr><th>{{ tr('smtp_host') }}</th>
+        <td>{% if cfg.smtp_host %}{{ cfg.smtp_host }} <span class="badge ok">{{ tr('configured') }}</span>{% else %}<span class="badge warn">{{ tr('not_configured') }}</span>{% endif %}</td></tr>
+    <tr><th>{{ tr('smtp_port') }}</th><td>{{ cfg.smtp_port }}</td></tr>
+    <tr><th>{{ tr('smtp_user') }}</th><td>{{ cfg.smtp_user or '—' }}</td></tr>
+    <tr><th>{{ tr('smtp_security') }}</th><td>SSL (465) : {{ '✓' if cfg.smtp_ssl else '✗' }} — STARTTLS (587) : {{ '✓' if cfg.smtp_tls else '✗' }}</td></tr>
+    <tr><th>{{ tr('mail_from') }}</th><td>{{ cfg.mail_from or '—' }}</td></tr>
+    <tr><th>{{ tr('admin_email') }}</th><td>{{ cfg.admin_email or '—' }}</td></tr>
+  </table>
+
+  <h3>{{ tr('loans_config') }}</h3>
+  <table class="info">
+    <tr><th>{{ tr('loan_days') }}</th><td>{{ cfg.loan_days }}</td></tr>
+    <tr><th>{{ tr('remind_soon_days') }}</th><td>{{ cfg.remind_soon_days }}</td></tr>
+    <tr><th>{{ tr('library_url') }}</th><td>{{ cfg.library_url or request.host_url }}</td></tr>
+  </table>
+
+  <h3>{{ tr('test_email') }}</h3>
+  <p class="empty">{{ tr('test_email_hint') }}</p>
+  <form method="post" action="{{ url_for('admin_settings_test_mail') }}" class="loannform">
+    <input type="email" name="to" value="{{ cfg.admin_email }}" placeholder="{{ tr('borrower_email') }}" required>
+    <button type="submit">{{ tr('test_email') }}</button>
+  </form>
+
+  <h3>{{ tr('run_dry_run') }}</h3>
+  <p class="empty">{{ tr('run_dry_run_hint') }}</p>
+  <form method="post" action="{{ url_for('admin_settings_dry_run') }}">
+    <button type="submit">{{ tr('run_dry_run') }}</button>
+  </form>
+  {% if dry_run_output %}
+  <h3>{{ tr('dry_run_output') }}</h3>
+  <pre class="dry-run">{{ dry_run_output }}</pre>
+  {% endif %}
+</article>
+{% endblock %}

@@ -4,6 +4,18 @@ Tout changement notable de SciBib est documenté ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et le versionnage sémantique.
 
+## [1.2.0] - 2026-12-02
+
+### Ajouté
+- Page « Paramètres » dans l'admin (`/admin/settings`) : configuration SMTP affichée
+  (hôte, port, sécurité SSL/STARTTLS, expéditeur, courriel admin — jamais le mot de passe),
+  durées des prêts et fenêtre de rappel, bouton « courriel de test » et bouton
+  « simuler les rappels » (dry-run affiché dans la page).
+- Couvertures de livres pour les saisies via la BnF et Crossref : tentative de la
+  couverture communautaire Open Library par ISBN (`covers.openlibrary.org`),
+  masquée proprement si l'image n'existe pas.
+- La fiche détaillée d'un livre (`/book/<id>`) affiche désormais la couverture.
+
 ## [1.1.0] - 2026-12-01
 
 ### Ajouté
