@@ -12,6 +12,7 @@ services:
       - config.env              # secrets et réglages (jamais dans l'image)
     environment:
       DB_PATH_NAME: data/library.db   # la base vit dans le volume, pas l'image
+      TZ: Europe/Paris                # fuseau local (sinon UTC)
     volumes:
       - ./data:/app/data        # la base survit aux mises à jour du conteneur
     # healthcheck léger : la page d'accueil doit répondre en 10 s
@@ -29,6 +30,7 @@ services:
     environment:
       REMIND_AT_HOUR: ${REMIND_AT_HOUR:-8}
       DB_PATH_NAME: data/library.db
+      TZ: Europe/Paris
     env_file:
       - config.env
     volumes:
