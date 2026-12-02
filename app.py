@@ -24,6 +24,26 @@ import db
 import lookup
 from translations import tr
 
+
+def _existing_cover_url(url):
+    """Retourne l'URL si la couverture existe vraiment, sinon None.
+
+    Open Library renvoie une image vide (200 OK, GIF 1px) quand il n'a pas
+    la couverture ; avec ?default=false il renvoie un vrai 404. On vérifie
+    une seule fois à la saisie : les fiches sans couverture stockent NULL,
+    aucun rechargement inutile côté navigateur ensuite.
+    """
+    if not url:
+        return None
+    try:
+        import requests
+        r = requests.head(url, timeout=5, allow_redirects=True)
+        if r.status_code == 200 and "image" in (r.headers.get("Content-Type") or ""):
+            return url
+    except Exception:
+        return url  # réseau indisponible : on garde l'URL, onerror couvrira au pire
+    return None
+
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", os.urandom(24).hex())
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "changeme")
@@ -125,6 +145,7 @@ def admin_add():
         if not fields["title"] or not fields["office"]:
             flash(tr("title") + " / " + tr("office") + " ?", "error")
             return redirect(url_for("admin_add"))
+        fields["cover_url"] = _existing_cover_url(fields["cover_url"])
         book_id = db.add_book(**fields)
         flash(f"#{book_id} : {fields['title']}", "ok")
         return redirect(url_for("book_detail", book_id=book_id))
@@ -142,6 +163,7 @@ def admin_edit(book_id):
                   for k in ("title", "authors", "publisher", "year", "isbn10",
                             "isbn13", "doi", "cover_url", "office", "owner",
                             "category", "notes")}
+        fields["cover_url"] = _existing_cover_url(fields["cover_url"])
         db.update_book(book_id, **fields)
         flash("OK", "ok")
         return redirect(url_for("book_detail", book_id=book_id))
