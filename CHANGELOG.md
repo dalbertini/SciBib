@@ -4,6 +4,21 @@ Tout changement notable de SciBib est documenté ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et le versionnage sémantique.
 
+## [1.3.1] - 2026-12-02
+
+### Ajouté
+- `portainer.yml` : variante de compose pour Portainer / Synology (variables saisies
+  dans l'interface, volume en chemin absolu, `TZ` explicite, port hôte 8550 car le
+  port 5000 est réservé par DSM).
+- Workflow GitHub Actions « Docker » : publication automatique de l'image sur
+  GHCR (`ghcr.io/dalbertini/scibib`) à chaque release (tags semver + latest).
+
+### Modifié
+- `docker-compose.yml` : volume nommé `scibib-data` (emplacement géré par Docker,
+  portable sur tout outil Compose) et port hôte configurable via `SCIBIB_PORT`
+  (5000 par défaut) ; fuseau horaire `TZ: Europe/Paris` explicite dans les deux
+  services (sinon les rappels partiraient à 9h au lieu de 8h).
+
 ## [1.3.0] - 2026-12-02
 
 ### Ajouté
