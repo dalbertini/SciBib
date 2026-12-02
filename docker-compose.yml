@@ -7,14 +7,14 @@ services:
     build: .
     restart: unless-stopped      # redémarre tout seul (NAS qui reboot, etc.)
     ports:
-      - "5000:5000"             # hôte:conteneur -> http://<ip-du-nas>:5000
+      - "${SCIBIB_PORT:-5000}:5000"  # port hôte configurable, 5000 par défaut
     env_file:
       - config.env              # secrets et réglages (jamais dans l'image)
     environment:
       DB_PATH_NAME: data/library.db   # la base vit dans le volume, pas l'image
       TZ: Europe/Paris                # fuseau local (sinon UTC)
     volumes:
-      - ./data:/app/data        # la base survit aux mises à jour du conteneur
+      - scibib-data:/app/data    # volume nommé : Docker choisit l'emplacement (portable)
     # healthcheck léger : la page d'accueil doit répondre en 10 s
     healthcheck:
       test: ["CMD", "python", "-c",
@@ -34,4 +34,7 @@ services:
     env_file:
       - config.env
     volumes:
-      - ./data:/app/data        # même volume : même base que le web
+      - scibib-data:/app/data        # même volume : même base que le web
+
+volumes:
+  scibib-data:                # volume nommé, géré par Docker (emplacement automatique)
