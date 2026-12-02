@@ -97,7 +97,7 @@ def _openlibrary_isbn(isbn: str) -> Optional[dict]:
         "isbn10": isbn if len(isbn) == 10 else None,
         "isbn13": isbn if len(isbn) == 13 else None,
         "doi": None,
-        "cover_url": f"https://covers.openlibrary.org/b/isbn/{isbn}-M.jpg",
+        "cover_url": f"https://covers.openlibrary.org/b/isbn/{isbn}-M.jpg?default=false",
         "source": "Open Library",
     }
 
@@ -133,7 +133,7 @@ def lookup_doi(doi: str) -> Optional[dict]:
         "isbn10": isbn10,
         "isbn13": isbn13,
         "doi": doi,
-        "cover_url": (f"https://covers.openlibrary.org/b/isbn/{isbn13}-M.jpg"
+        "cover_url": (f"https://covers.openlibrary.org/b/isbn/{isbn13}-M.jpg?default=false"
                       if isbn13 else None),
         "source": "Crossref",
     }
@@ -202,6 +202,6 @@ def _bnf_isbn(isbn: str) -> Optional[dict]:
         "doi": None,
         # La BnF ne diffuse pas d'images ; on tente la couverture communautaire
         # d'Open Library par ISBN (affichée seulement si elle existe réellement).
-        "cover_url": f"https://covers.openlibrary.org/b/isbn/{isbn}-M.jpg",
+        "cover_url": f"https://covers.openlibrary.org/b/isbn/{isbn}-M.jpg?default=false",
         "source": "BnF (catalogue général)",
     }
