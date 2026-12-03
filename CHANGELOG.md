@@ -4,6 +4,19 @@ Tout changement notable de SciBib est documenté ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et le versionnage sémantique.
 
+## [1.4.0] - 2026-12-03
+
+### Corrigé
+- Couvertures de livres inexistantes chez Open Library : ajout du paramètre
+  `?default=false` aux URL (sinon Open Library renvoie une image vide 1px
+  avec un statut 200, et la garde `onerror` ne se déclenchait pas).
+- Vérification serveur de la couverture à la saisie (`_existing_cover_url`)
+  : la fiche stocke `NULL` si la couverture n'existe pas, plus aucune
+  requête inutile ni cadre blanc à l'affichage ; l'URL est conservée si le
+  réseau est momentanément indisponible.
+- Page d'édition d'un livre (`/admin/edit`) : ligne de rendu du formulaire
+  restaurée (erreur 500 à l'ouverture).
+
 ## [1.3.1] - 2026-12-02
 
 ### Ajouté
