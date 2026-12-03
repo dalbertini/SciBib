@@ -62,17 +62,9 @@ def _openlibrary_isbn(isbn: str) -> Optional[dict]:
         return None
 
     authors = []
-    for aid in data.get("authors", []):
-        key = aid.get("key") if isinstance(aid, dict) else aid
-        if not key:
-            continue
-        try:
-            ar = requests.get(f"https://openlibrary.org{key}.json", timeout=TIMEOUT)
-            if ar.status_code == 200:
-                authors.append(ar.json().get("name", ""))
-        except requests.RequestException:
-            continue
-
+    author_keys = [aid.get("key") if isinstance(aid, dict) else aid
+                   for aid in data.get("authors", [])]
+    author_keys = [k for k in author_keys if k]
     work = {}
     for wid in data.get("works", []):
         key = wid.get("key") if isinstance(wid, dict) else wid
@@ -84,6 +76,33 @@ def _openlibrary_isbn(isbn: str) -> Optional[dict]:
                     break
             except requests.RequestException:
                 continue
+
+    # Certains ouvrages (notamment scientifiques) rattachent les auteurs à
+    # l'œuvre plutôt qu'à l'édition : on complète depuis le work si besoin.
+    # Les clés d'auteurs existent en deux formats : {"key": ...} (ancien)
+    # et {"author": {"key": ...}} (nouveau, « author_role »).
+    def _author_key(a):
+        if not isinstance(a, dict):
+            return a if isinstance(a, str) else None
+        return (a.get("author") or {}).get("key") or a.get("key")
+
+    if not author_keys:
+        author_keys = [k for k in (_author_key(a) for a in work.get("authors", [])) if k]
+
+    for key in author_keys:
+        if not key:
+            continue
+        try:
+            ar = requests.get(f"https://openlibrary.org{key}.json", timeout=TIMEOUT)
+            if ar.status_code == 200:
+                authors.append(ar.json().get("name", ""))
+        except requests.RequestException:
+            continue
+
+    # Dernier repli : mentions de contribution de l'édition (« M. Alexe
+    # (Editor) »), sans requête supplémentaire. Mieux que rien.
+    if not authors:
+        authors = list(data.get("contributions") or [])
 
     publisher = data.get("publishers") or work.get("publishers") or []
     if isinstance(publisher, list):
