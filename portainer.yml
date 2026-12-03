@@ -14,6 +14,22 @@ services:
     environment:
       TZ: Europe/Paris            # fuseau local, sinon UTC
       DB_PATH_NAME: data/library.db
+      # Secrets transmis depuis l'onglet « Environment variables » du stack
+      SECRET_KEY: ${SECRET_KEY}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      # Courriels (page Paramètres, courriels de test)
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_TLS: ${SMTP_TLS:-1}
+      SMTP_SSL: ${SMTP_SSL:-0}
+      MAIL_FROM: ${MAIL_FROM}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      # Divers
+      LOAN_DAYS: ${LOAN_DAYS:-30}
+      REMIND_SOON_DAYS: ${REMIND_SOON_DAYS:-7}
+      LIBRARY_URL: ${LIBRARY_URL}
     volumes:
       - /volume1/docker/scibib/data:/app/data
     healthcheck:
@@ -30,6 +46,20 @@ services:
     environment:
       TZ: Europe/Paris            # sinon les rappels partent à 9h au lieu de 8h
       REMIND_AT_HOUR: ${REMIND_AT_HOUR:-8}
+      REMIND_AT_MINUTE: ${REMIND_AT_MINUTE:-0}
       DB_PATH_NAME: data/library.db
+      # Secrets transmis depuis l'onglet « Environment variables » du stack
+      SECRET_KEY: ${SECRET_KEY}
+      # Courriels de rappel
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_TLS: ${SMTP_TLS:-1}
+      SMTP_SSL: ${SMTP_SSL:-0}
+      MAIL_FROM: ${MAIL_FROM}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      REMIND_SOON_DAYS: ${REMIND_SOON_DAYS:-7}
+      LIBRARY_URL: ${LIBRARY_URL}
     volumes:
       - /volume1/docker/scibib/data:/app/data
